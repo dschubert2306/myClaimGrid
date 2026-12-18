@@ -1,0 +1,25 @@
+{
+  "name": "@claimgrid/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/lambda.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/lambda.mjs --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\" --external:@aws-sdk/*",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1167.0",
+    "@aws-sdk/lib-dynamodb": "3.1167.0",
+    "@claimgrid/shared": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "8.10.164",
+    "aws-sdk-client-mock": "4.1.0",
+    "esbuild": "0.28.2"
+  },
+  "exports": {
+    "./routes": "./src/routes.ts"
+  }
+}

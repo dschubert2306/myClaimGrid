@@ -1,0 +1,24 @@
+{
+  "name": "@claimgrid/importer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "claimgrid-import": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "esbuild src/cli.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/cli.js --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1167.0",
+    "@aws-sdk/lib-dynamodb": "3.1167.0",
+    "@claimgrid/shared": "workspace:*",
+    "zod": "4.6.7",
+    "exceljs": "4.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
