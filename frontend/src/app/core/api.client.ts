@@ -10,6 +10,7 @@ import type {
   CreateUploadResponse,
   DashboardResponse,
   DocumentUrlResponse,
+  CreatePersonRequest,
   Person,
   PersonsResponse,
   RenamePersonRequest,
@@ -32,6 +33,10 @@ export class ApiClient {
 
   persons(): Observable<PersonsResponse> {
     return this.url('/persons').pipe(switchMap((url) => this.http.get<PersonsResponse>(url)));
+  }
+
+  createPerson(body: CreatePersonRequest): Observable<Person> {
+    return this.url('/persons').pipe(switchMap((url) => this.http.post<Person>(url, body)));
   }
 
   renamePerson(personId: string, body: RenamePersonRequest): Observable<Person> {

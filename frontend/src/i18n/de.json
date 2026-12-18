@@ -178,14 +178,21 @@
     "back": "Zurück zu den Rechnungen",
     "persons": {
       "title": "Personen",
-      "text": "Namen und jährlicher Selbstbehalt der drei Personen. Der Selbstbehalt wird auf dem Dashboard mit den Rechnungen des gewählten Jahres verglichen.",
+      "text": "Namen und jährlicher Selbstbehalt der Personen. Der Selbstbehalt wird auf dem Dashboard mit den Rechnungen des gewählten Jahres verglichen.",
       "name": "Name",
       "deductible": "Selbstbehalt pro Jahr",
       "deductibleHint": "Leer lassen oder 0 eingeben, wenn es keinen gibt.",
       "deductibleInvalid": "Bitte gib einen Betrag von 0 bis 100.000 ein.",
       "save": "Speichern",
       "saved": "Die Einstellungen wurden gespeichert.",
-      "saveError": "Die Einstellungen konnten nicht gespeichert werden. Bitte versuche es erneut."
+      "saveError": "Die Einstellungen konnten nicht gespeichert werden. Bitte versuche es erneut.",
+      "add": {
+        "title": "Person hinzufügen",
+        "submit": "Person hinzufügen",
+        "done": "Die Person wurde hinzugefügt.",
+        "error": "Die Person konnte nicht hinzugefügt werden. Bitte versuche es erneut.",
+        "limit": "Du hast die Höchstzahl von {{max}} Personen erreicht."
+      }
     },
     "format": {
       "title": "Datum und Uhrzeit",

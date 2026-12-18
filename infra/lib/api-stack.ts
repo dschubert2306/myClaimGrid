@@ -152,6 +152,7 @@ export class ApiStack extends cdk.Stack {
     const M = apigwv2.HttpMethod;
     const routes: [apigwv2.HttpMethod, string, lambda.IFunction][] = [
       [M.GET, '/persons', personsFn],
+      [M.POST, '/persons', personsFn],
       [M.PUT, '/persons/{id}', personsFn],
       [M.GET, '/persons/{id}/claims', claimsFn],
       [M.POST, '/uploads', claimsFn],

@@ -11,8 +11,20 @@ export const CURRENCY = 'EUR' as const;
 
 export const idSchema = z.uuid();
 
-export const personColorSchema = z.enum(['person-1', 'person-2', 'person-3']);
+/** The palette of person colors, in the order new persons receive them. */
+export const PERSON_COLORS = [
+  'person-1',
+  'person-2',
+  'person-3',
+  'person-4',
+  'person-5',
+  'person-6',
+] as const;
+export const personColorSchema = z.enum(PERSON_COLORS);
 export type PersonColor = z.infer<typeof personColorSchema>;
+
+/** One account holds at most as many persons as there are colors to tell them apart. */
+export const MAX_PERSONS = PERSON_COLORS.length;
 
 export const claimStatusSchema = z.enum(['DRAFT', 'OPEN']);
 export type ClaimStatus = z.infer<typeof claimStatusSchema>;
@@ -58,6 +70,14 @@ export const renamePersonRequestSchema = z.strictObject({
   deductible: deductibleCentsSchema.optional(),
 });
 export type RenamePersonRequest = z.infer<typeof renamePersonRequestSchema>;
+
+/** POST /persons. Without a color the first one not used by another person is taken. */
+export const createPersonRequestSchema = z.strictObject({
+  name: z.string().trim().min(1).max(60),
+  color: personColorSchema.optional(),
+  deductible: deductibleCentsSchema.optional(),
+});
+export type CreatePersonRequest = z.infer<typeof createPersonRequestSchema>;
 
 export const personsResponseSchema = z.strictObject({ persons: z.array(personSchema) });
 export type PersonsResponse = z.infer<typeof personsResponseSchema>;

@@ -210,6 +210,18 @@ export async function mockBackend(page: Page, seed: Partial<MockClaim>[] = []): 
 
     if (method === 'GET' && path === '/persons') return json(route, { persons: api.persons });
 
+    if (method === 'POST' && path === '/persons') {
+      if (api.persons.length >= 6) return json(route, { error: { code: 'person_limit' } }, 409);
+      const person = {
+        personId: newId(),
+        name: body.name,
+        color: `person-${api.persons.length + 1}`,
+        deductible: body.deductible ?? 0,
+      };
+      api.persons.push(person);
+      return json(route, person, 201);
+    }
+
     if (method === 'PUT' && /^\/persons\/[^/]+$/.test(path)) {
       const person = api.persons.find((p) => p.personId === path.split('/')[2]);
       if (!person) return json(route, { error: { code: 'not_found' } }, 404);

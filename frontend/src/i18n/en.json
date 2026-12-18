@@ -178,14 +178,21 @@
     "back": "Back to claims",
     "persons": {
       "title": "Persons",
-      "text": "Names and the yearly Selbstbehalt (deductible) of the three persons. The Selbstbehalt is compared with the claims of the selected year on the dashboard.",
+      "text": "Names and the yearly Selbstbehalt (deductible) of the persons. The Selbstbehalt is compared with the claims of the selected year on the dashboard.",
       "name": "Name",
       "deductible": "Selbstbehalt per year",
       "deductibleHint": "Leave empty or enter 0 for none.",
       "deductibleInvalid": "Please enter an amount of 0 or more, up to 100,000.",
       "save": "Save",
       "saved": "The settings have been saved.",
-      "saveError": "The settings could not be saved. Please try again."
+      "saveError": "The settings could not be saved. Please try again.",
+      "add": {
+        "title": "Add a person",
+        "submit": "Add person",
+        "done": "The person has been added.",
+        "error": "The person could not be added. Please try again.",
+        "limit": "You have reached the maximum of {{max}} persons."
+      }
     },
     "format": {
       "title": "Date and time",
