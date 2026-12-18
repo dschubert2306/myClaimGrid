@@ -1,10 +1,10 @@
-import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
-import { newUlid } from "@claimgrid/shared/ulid";
-import { z } from "zod";
-import { DynamoRepo } from "./dynamoRepo";
-import { createHandler } from "./handler";
-import { createService } from "./service";
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
+import { newUlid } from '@claimgrid/shared/ulid';
+import { z } from 'zod';
+import { DynamoRepo } from './dynamoRepo';
+import { createHandler } from './handler';
+import { createService } from './service';
 
 const env = z.object({ TABLE_NAME: z.string().min(1) }).parse(process.env);
 

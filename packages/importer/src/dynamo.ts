@@ -1,5 +1,5 @@
-import { ConditionalCheckFailedException, DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { ConditionalCheckFailedException, DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import {
   claimItemKeys,
   entityIndexKeys,
@@ -10,11 +10,11 @@ import {
   type EntityKind,
   type Person,
   type Provider,
-} from "@claimgrid/shared";
-import type { ImportPlan } from "./plan";
+} from '@claimgrid/shared';
+import type { ImportPlan } from './plan';
 
 /** Everything stays in the EU (SECURITY.md). The region is not configurable. */
-export const REGION = "eu-central-1";
+export const REGION = 'eu-central-1';
 
 export function createDocumentClient(): DynamoDBDocumentClient {
   return DynamoDBDocumentClient.from(new DynamoDBClient({ region: REGION }), {
@@ -33,9 +33,9 @@ async function listEntities(
     const page = await doc.send(
       new QueryCommand({
         TableName: table,
-        IndexName: "GSI1",
-        KeyConditionExpression: "GSI1PK = :pk",
-        ExpressionAttributeValues: { ":pk": `ENTITY#${kind}` },
+        IndexName: 'GSI1',
+        KeyConditionExpression: 'GSI1PK = :pk',
+        ExpressionAttributeValues: { ':pk': `ENTITY#${kind}` },
         ...(start ? { ExclusiveStartKey: start } : {}),
       }),
     );
@@ -46,14 +46,14 @@ async function listEntities(
 }
 
 export async function loadPersons(doc: DynamoDBDocumentClient, table: string): Promise<Person[]> {
-  return (await listEntities(doc, table, "PERSON")).map((item) => personSchema.parse(item));
+  return (await listEntities(doc, table, 'PERSON')).map((item) => personSchema.parse(item));
 }
 
 export async function loadProviders(
   doc: DynamoDBDocumentClient,
   table: string,
 ): Promise<Provider[]> {
-  return (await listEntities(doc, table, "PROVIDER")).map((item) => providerSchema.parse(item));
+  return (await listEntities(doc, table, 'PROVIDER')).map((item) => providerSchema.parse(item));
 }
 
 /** Puts an item only if it does not exist. Returns false if it was already there. */
@@ -67,7 +67,7 @@ async function putOnce(
       new PutCommand({
         TableName: table,
         Item: item,
-        ConditionExpression: "attribute_not_exists(PK)",
+        ConditionExpression: 'attribute_not_exists(PK)',
       }),
     );
     return true;
@@ -105,15 +105,15 @@ export async function writePlan(
   for (const provider of plan.newProviders) {
     const item = {
       ...keys.provider(provider.id),
-      ...entityIndexKeys("PROVIDER", provider.normalizedName),
-      entityType: "PROVIDER",
+      ...entityIndexKeys('PROVIDER', provider.normalizedName),
+      entityType: 'PROVIDER',
       ...provider,
     };
     if (await putOnce(doc, table, item)) result.providersWritten += 1;
     else result.providersExisting += 1;
   }
   for (const claim of plan.claims) {
-    const item = { ...claimItemKeys(claim), entityType: "CLAIM", ...claim };
+    const item = { ...claimItemKeys(claim), entityType: 'CLAIM', ...claim };
     if (await putOnce(doc, table, item)) result.claimsWritten += 1;
     else result.claimsExisting += 1;
   }
@@ -123,7 +123,7 @@ export async function writePlan(
         TableName: table,
         Item: {
           ...keys.importRow(runId, entry.sheet, entry.row, entry.category),
-          entityType: "IMPORT_REPORT_ITEM",
+          entityType: 'IMPORT_REPORT_ITEM',
           runId,
           ...entry,
         },
@@ -146,8 +146,8 @@ export async function seed(
         TableName: table,
         Item: {
           ...keys.person(p.id),
-          ...entityIndexKeys("PERSON", p.id),
-          entityType: "PERSON",
+          ...entityIndexKeys('PERSON', p.id),
+          entityType: 'PERSON',
           ...p,
         },
       }),
@@ -155,7 +155,7 @@ export async function seed(
   }
   const settingsCreated = await putOnce(doc, table, {
     ...keys.settings(),
-    entityType: "SETTINGS",
+    entityType: 'SETTINGS',
     ...settingsSchema.parse({}),
   });
   return { persons: persons.length, settingsCreated };

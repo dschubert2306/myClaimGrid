@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import type { Person } from '@myclaimgrid/shared';
+import { MAX_PERSONS, PERSON_COLORS, type Person } from '@myclaimgrid/shared';
 import { DashboardStore } from '../../core/dashboard.store';
 import {
   DATE_FORMATS,
@@ -36,7 +36,7 @@ const SAMPLE_DATE = '2026-03-12';
 const SAMPLE_TIME = new Date(2026, 2, 12, 14, 30);
 
 /**
- * Settings: names and Selbstbehalt of the three persons (saved to the account), and the date and
+ * Settings: names and Selbstbehalt of the persons, and adding more (saved to the account), and the date and
  * time format (kept in this browser, like language and theme).
  */
 @Component({
@@ -141,6 +141,74 @@ const SAMPLE_TIME = new Date(2026, 2, 12, 14, 30);
               </button>
             </div>
           </form>
+
+          <form
+            class="mcg-stack app-add-person"
+            novalidate
+            aria-labelledby="settings-add-person"
+            (submit)="$event.preventDefault(); addPerson()"
+          >
+            <h3 id="settings-add-person" class="mcg-type-title-3" style="margin: 0">
+              {{ 'settings.persons.add.title' | transloco }}
+            </h3>
+            @if (canAdd()) {
+              <div class="app-person-row" [style.--person]="'var(--' + nextColor() + ')'">
+                <mcg-field
+                  [label]="'settings.persons.name' | transloco"
+                  inputId="s-new-name"
+                  [error]="newNameError()"
+                >
+                  <input
+                    class="mcg-input"
+                    maxlength="60"
+                    autocomplete="off"
+                    id="s-new-name"
+                    [value]="newName()"
+                    [attr.aria-invalid]="newNameError() ? true : null"
+                    [attr.aria-describedby]="newNameError() ? 's-new-name-error' : null"
+                    (input)="editNew('name', $any($event.target).value)"
+                  />
+                </mcg-field>
+                <mcg-field
+                  [label]="'settings.persons.deductible' | transloco"
+                  inputId="s-new-ded"
+                  [hint]="'settings.persons.deductibleHint' | transloco"
+                  [error]="newDeductibleError()"
+                >
+                  <div class="mcg-input-wrap">
+                    <input
+                      class="mcg-input mcg-input--amount"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      id="s-new-ded"
+                      [value]="newDeductible()"
+                      [attr.aria-invalid]="newDeductibleError() ? true : null"
+                      [attr.aria-describedby]="newDeductibleError() ? 's-new-ded-error' : null"
+                      (input)="editNew('deductible', $any($event.target).value)"
+                    />
+                    <span class="mcg-input-suffix" aria-hidden="true">€</span>
+                  </div>
+                </mcg-field>
+              </div>
+              @if (addFailed()) {
+                <mcg-notice variant="error">{{
+                  'settings.persons.add.error' | transloco
+                }}</mcg-notice>
+              }
+              @if (added()) {
+                <mcg-notice>{{ 'settings.persons.add.done' | transloco }}</mcg-notice>
+              }
+              <div class="mcg-row">
+                <button mcg-button type="submit" [disabled]="adding()">
+                  <mcg-icon name="plus" />{{ 'settings.persons.add.submit' | transloco }}
+                </button>
+              </div>
+            } @else {
+              <p class="mcg-muted app-card__text">
+                {{ 'settings.persons.add.limit' | transloco: { max: maxPersons } }}
+              </p>
+            }
+          </form>
         }
       }
     </section>
@@ -188,6 +256,20 @@ export class SettingsPage {
   protected readonly saving = signal(false);
   protected readonly saved = signal(false);
   protected readonly saveFailed = signal(false);
+
+  protected readonly maxPersons = MAX_PERSONS;
+  protected readonly canAdd = computed(() => this.persons().length < MAX_PERSONS);
+  /** Color the next person will get: the first one no other person uses. */
+  protected readonly nextColor = computed(() => {
+    const used = new Set(this.persons().map((p) => p.color));
+    return PERSON_COLORS.find((c) => !used.has(c)) ?? PERSON_COLORS[0];
+  });
+  protected readonly newName = signal('');
+  protected readonly newDeductible = signal('');
+  private readonly addSubmitted = signal(false);
+  protected readonly adding = signal(false);
+  protected readonly added = signal(false);
+  protected readonly addFailed = signal(false);
 
   protected readonly dirty = computed(() =>
     this.persons().some((p) => {
@@ -325,6 +407,52 @@ export class SettingsPage {
       this.saveFailed.set(true);
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  protected editNew(field: keyof Draft, value: string): void {
+    this.added.set(false);
+    (field === 'name' ? this.newName : this.newDeductible).set(value);
+  }
+
+  protected newNameError(): string | null {
+    this.language.lang();
+    if (!this.addSubmitted()) return null;
+    const key = this.nameProblem(this.newName());
+    return key ? this.i18n.translate(`errors.${key}`) : null;
+  }
+
+  protected newDeductibleError(): string | null {
+    this.language.lang();
+    if (!this.addSubmitted()) return null;
+    const cents = parseDeductibleInput(this.newDeductible(), this.language.locale());
+    return cents === null ? this.i18n.translate('settings.persons.deductibleInvalid') : null;
+  }
+
+  protected async addPerson(): Promise<void> {
+    if (this.adding() || !this.canAdd()) return;
+    this.addSubmitted.set(true);
+    this.added.set(false);
+    this.addFailed.set(false);
+    const deductible = parseDeductibleInput(this.newDeductible(), this.language.locale());
+    if (this.nameProblem(this.newName()) || deductible === null) return;
+
+    this.adding.set(true);
+    try {
+      const person = await this.store.addPerson({ name: this.newName().trim(), deductible });
+      // The new person gets a draft of its own, unsaved edits of the others stay as they are.
+      this.drafts.update((all) => ({
+        ...all,
+        [person.personId]: { name: person.name, deductible: this.deductibleText(person) },
+      }));
+      this.newName.set('');
+      this.newDeductible.set('');
+      this.addSubmitted.set(false);
+      this.added.set(true);
+    } catch {
+      this.addFailed.set(true);
+    } finally {
+      this.adding.set(false);
     }
   }
 

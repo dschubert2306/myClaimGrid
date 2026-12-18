@@ -18,7 +18,7 @@ function isRealDate(year: number, month: number, day: number): boolean {
 }
 
 function pad(n: number, width: number): string {
-  return n.toString().padStart(width, "0");
+  return n.toString().padStart(width, '0');
 }
 
 export function isIsoDate(value: string): boolean {
@@ -44,12 +44,12 @@ export function excelSerialToIso(serial: number): string | null {
 /** "2026-03-02" to "02.03.2026". Throws for a value that is not an ISO date. */
 export function formatGermanDate(iso: string): string {
   const m = ISO_DATE.exec(iso);
-  if (!m || !isIsoDate(iso)) throw new RangeError("not an ISO date");
+  if (!m || !isIsoDate(iso)) throw new RangeError('not an ISO date');
   return `${m[3]}.${m[2]}.${m[1]}`;
 }
 
 export function yearOf(iso: string): number {
-  if (!isIsoDate(iso)) throw new RangeError("not an ISO date");
+  if (!isIsoDate(iso)) throw new RangeError('not an ISO date');
   return Number(iso.slice(0, 4));
 }
 
@@ -69,6 +69,6 @@ export function isPlausibleDate(iso: string, today: string): boolean {
 
 /** Whole days from `from` to `to`, both ISO dates. Negative if `to` is earlier. */
 export function daysBetween(from: string, to: string): number {
-  if (!isIsoDate(from) || !isIsoDate(to)) throw new RangeError("not an ISO date");
+  if (!isIsoDate(from) || !isIsoDate(to)) throw new RangeError('not an ISO date');
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 }

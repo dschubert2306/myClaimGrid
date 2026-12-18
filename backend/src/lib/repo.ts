@@ -98,6 +98,16 @@ export async function getPerson(sub: string, personId: string): Promise<PersonIt
   return out.Item as PersonItem | undefined;
 }
 
+export async function createPerson(item: PersonItem): Promise<void> {
+  await ddb.send(
+    new PutCommand({
+      TableName: config.tableName,
+      Item: item,
+      ConditionExpression: 'attribute_not_exists(pk)',
+    }),
+  );
+}
+
 export async function savePerson(item: PersonItem): Promise<void> {
   await ddb.send(
     new PutCommand({

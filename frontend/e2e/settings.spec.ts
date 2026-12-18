@@ -36,7 +36,7 @@ test.describe('settings', () => {
 
     const names = page.getByLabel('Name');
     const deductibles = page.getByLabel('Selbstbehalt pro Jahr');
-    await expect(names).toHaveCount(3);
+    await expect(names).toHaveCount(4); // three persons and the field to add one
     await expect(names.first()).toHaveValue('Anna');
 
     await names.first().fill('  ');
@@ -64,6 +64,30 @@ test.describe('settings', () => {
     await expect(
       page.locator('section.mcg-person', { hasText: 'Jonas' }).getByRole('progressbar'),
     ).toHaveCount(0);
+  });
+
+  test('adds a person with own name and Selbstbehalt, shown on the dashboard', async ({ page }) => {
+    await page.goto('/settings');
+    const add = page.getByRole('button', { name: 'Person hinzufügen' });
+    const form = page.getByRole('form', { name: 'Person hinzufügen' });
+
+    await add.click();
+    await expect(page.getByText('Bitte fülle dieses Feld aus.')).toBeVisible();
+    expect(api.requests.some((r) => r.startsWith('POST /persons'))).toBe(false);
+
+    await form.getByLabel('Name').fill('Mia');
+    await form.getByLabel('Selbstbehalt pro Jahr').fill('500');
+    await add.click();
+    await expect(page.getByText('Die Person wurde hinzugefügt.')).toBeVisible();
+    expect(api.persons[3]).toMatchObject({ name: 'Mia', deductible: 50000 });
+    await expect(form.getByLabel('Name')).toHaveValue('');
+    await expect(page.getByLabel('Name')).toHaveCount(5); // the new person is editable at once
+    await expect(page.getByRole('button', { name: 'Speichern' })).toBeDisabled();
+
+    await page.getByRole('button', { name: 'Zurück zu den Rechnungen' }).click();
+    const card = page.locator('section.mcg-person', { hasText: 'Mia' });
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('Selbstbehalt: noch 500,00');
   });
 
   test('the date format applies at once, to the table and the date field, and is remembered', async ({

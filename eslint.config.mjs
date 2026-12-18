@@ -30,8 +30,8 @@ export default tseslint.config(
     },
   },
   {
-    // Scripts and tests may print.
-    files: ['**/*.test.ts', '**/scripts/**'],
+    // Scripts, command-line tools and tests may print.
+    files: ['**/*.test.ts', '**/scripts/**', 'packages/importer/src/cli.ts'],
     rules: { 'no-console': 'off' },
   },
 );

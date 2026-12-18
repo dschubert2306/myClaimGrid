@@ -1,5 +1,5 @@
-import ExcelJS from "exceljs";
-import type { CellValue, RawRow, RawSheet } from "./types";
+import ExcelJS from 'exceljs';
+import type { CellValue, RawRow, RawSheet } from './types';
 
 const COLUMNS = 6;
 const EPOCH_UTC = Date.UTC(1899, 11, 30);
@@ -7,16 +7,16 @@ const EPOCH_UTC = Date.UTC(1899, 11, 30);
 /** Normalizes any ExcelJS cell value to a string, a number or null. Dates become serial numbers. */
 function toCell(value: ExcelJS.CellValue): CellValue {
   if (value === null || value === undefined) return null;
-  if (typeof value === "number" || typeof value === "string") return value;
-  if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
+  if (typeof value === 'number' || typeof value === 'string') return value;
+  if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
   if (value instanceof Date) return (value.getTime() - EPOCH_UTC) / 86_400_000;
-  if ("richText" in value) return value.richText.map((part) => part.text).join("");
-  if ("result" in value) {
+  if ('richText' in value) return value.richText.map((part) => part.text).join('');
+  if ('result' in value) {
     const result = value.result;
-    return typeof result === "number" || typeof result === "string" ? result : null;
+    return typeof result === 'number' || typeof result === 'string' ? result : null;
   }
-  if ("text" in value) return typeof value.text === "string" ? value.text : null;
-  if ("error" in value) return value.error;
+  if ('text' in value) return typeof value.text === 'string' ? value.text : null;
+  if ('error' in value) return value.error;
   return null;
 }
 

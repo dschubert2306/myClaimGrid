@@ -136,7 +136,7 @@ describe('ApiStack', () => {
 
   it('protects every route with the JWT authorizer', () => {
     const routes = Object.values(template.findResources('AWS::ApiGatewayV2::Route'));
-    expect(routes).toHaveLength(11);
+    expect(routes).toHaveLength(12);
     for (const route of routes) {
       expect(route.Properties.AuthorizationType).toBe('JWT');
       expect(route.Properties.AuthorizerId).toBeDefined();

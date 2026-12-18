@@ -1,42 +1,42 @@
-import { z } from "zod";
-import { isIsoDate } from "./dates";
+import { z } from 'zod';
+import { isIsoDate } from './dates';
 
 /** Validate every external input with these schemas (CLAUDE.md). */
 
-export const isoDate = z.string().refine(isIsoDate, "must be an ISO date (YYYY-MM-DD)");
+export const isoDate = z.string().refine(isIsoDate, 'must be an ISO date (YYYY-MM-DD)');
 export const timestamp = z.iso.datetime();
 export const cents = z.number().int();
 export const currency = z.string().regex(/^[A-Z]{3}$/);
 
 export const CLAIM_STATUSES = [
-  "draft",
-  "ready_to_submit",
-  "submitted",
-  "partially_paid",
-  "paid",
-  "rejected",
+  'draft',
+  'ready_to_submit',
+  'submitted',
+  'partially_paid',
+  'paid',
+  'rejected',
 ] as const;
 export const claimStatus = z.enum(CLAIM_STATUSES);
 export type ClaimStatus = z.infer<typeof claimStatus>;
 
-export const DOCUMENT_TYPES = ["invoice", "prescription"] as const;
+export const DOCUMENT_TYPES = ['invoice', 'prescription'] as const;
 export const documentType = z.enum(DOCUMENT_TYPES);
 
 /** Machine readable reasons a claim needs review. The list grows with the importer and pipeline. */
 export const REVIEW_REASONS = [
-  "amount_column_unconfirmed",
-  "possible_duplicate",
-  "date_unparseable",
-  "date_implausible",
-  "date_from_submission",
-  "date_from_year_marker",
-  "no_submitted_marker",
-  "unusual_submitted_marker",
-  "prescription_without_number",
-  "low_confidence",
-  "missing_provider",
-  "unusual_paid_marker",
-  "missing_submission_date",
+  'amount_column_unconfirmed',
+  'possible_duplicate',
+  'date_unparseable',
+  'date_implausible',
+  'date_from_submission',
+  'date_from_year_marker',
+  'no_submitted_marker',
+  'unusual_submitted_marker',
+  'prescription_without_number',
+  'low_confidence',
+  'missing_provider',
+  'unusual_paid_marker',
+  'missing_submission_date',
 ] as const;
 export const reviewReason = z.enum(REVIEW_REASONS);
 export type ReviewReason = z.infer<typeof reviewReason>;
@@ -60,7 +60,7 @@ export const provider = z.object({
 export type Provider = z.infer<typeof provider>;
 
 export const claimSource = z.object({
-  type: z.enum(["upload", "import", "manual"]),
+  type: z.enum(['upload', 'import', 'manual']),
   sheet: z.string().optional(),
   row: z.number().int().positive().optional(),
   /** Hash of the original cells, part of the import idempotency key (IMPORT_SPEC.md). */
@@ -84,7 +84,7 @@ export const claim = z.object({
   invoiceNumberRaw: z.string(),
   invoiceDate: isoDate.optional(),
   amountCents: cents.optional(),
-  currency: currency.default("EUR"),
+  currency: currency.default('EUR'),
   status: claimStatus,
   statusHistory: z.array(statusHistoryEntry),
   submittedDate: isoDate.optional(),
@@ -134,11 +134,11 @@ export const settings = z.object({
 export type Settings = z.infer<typeof settings>;
 
 export const importReportCategory = z.enum([
-  "flagged",
-  "ignored",
-  "new_provider",
-  "possible_duplicate",
-  "amount_column_unconfirmed",
+  'flagged',
+  'ignored',
+  'new_provider',
+  'possible_duplicate',
+  'amount_column_unconfirmed',
 ]);
 
 /** One item per irregular row. Contains real data once filled, so it never goes into the repo. */

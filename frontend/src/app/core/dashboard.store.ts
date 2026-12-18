@@ -125,6 +125,14 @@ export class DashboardStore {
     );
   }
 
+  /** Adds a person. The dashboard has no figures for it yet, which reads as zero until the next load. */
+  async addPerson(person: { name: string; deductible?: number }): Promise<Person> {
+    const created = await firstValueFrom(this.api.createPerson(person));
+    this.persons.update((list) => [...list, created]);
+    this.claims.update((all) => ({ ...all, [created.personId]: [] }));
+    return created;
+  }
+
   rename(personId: string, name: string): Promise<void> {
     return this.savePerson(personId, { name });
   }

@@ -2,7 +2,7 @@
  * Prompt for the structuring step. Versioned in the repository (EXTRACTION_SPEC.md). Change the
  * text only together with a new PROMPT_VERSION, the version is stored on every draft.
  */
-export const PROMPT_VERSION = "2026-11-13.1";
+export const PROMPT_VERSION = '2026-11-13.1';
 
 export const SYSTEM_PROMPT = `You read German medical and dental invoices, prescriptions and similar letters and record a fixed set of fields by calling the tool record_document. Rules:
 
@@ -18,9 +18,9 @@ export const SYSTEM_PROMPT = `You read German medical and dental invoices, presc
 - Do not infer or record diagnoses, treatments or other medical content. Do not put such content into notes. Use notes only for a short remark about an ambiguity, for example why a date is null, otherwise null.
 - confidence: for every field a number from 0 to 1 for how sure you are that the value is correct and complete. Use 0.95 or more only when the value is printed clearly and unambiguously, below 0.6 when you are unsure, and 0 for a null value.`;
 
-export const TOOL_NAME = "record_document";
-export const TOOL_DESCRIPTION = "Record the fields read from the document.";
+export const TOOL_NAME = 'record_document';
+export const TOOL_DESCRIPTION = 'Record the fields read from the document.';
 
 /** Instruction that goes with the OCR text or with the attached file. */
 export const USER_INSTRUCTION =
-  "Read this document and record the fields by calling record_document.";
+  'Read this document and record the fields by calling record_document.';

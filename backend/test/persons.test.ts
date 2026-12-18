@@ -22,6 +22,50 @@ describe('persons', () => {
     expect(db.items()).toHaveLength(3);
   });
 
+  it('adds a person with own settings, taking the first free color', async () => {
+    const post = (body: unknown, sub?: string) =>
+      handler(apiEvent('POST /persons', { body, ...(sub ? { sub } : {}) }));
+    const result = await post({ name: '  Mia ', deductible: 30000 });
+    expect(result).toMatchObject({ statusCode: 201 });
+    expect(json(result)).toMatchObject({ name: 'Mia', color: 'person-4', deductible: 30000 });
+
+    const { persons } = json(await handler(apiEvent('GET /persons')));
+    expect(persons).toHaveLength(4);
+    expect(new Set(persons.map((p: { personId: string }) => p.personId)).size).toBe(4);
+    expect(json(await post({ name: 'Ben' }))).toMatchObject({ color: 'person-5', deductible: 0 });
+    expect(json(await post({ name: 'Eve', color: 'person-1' }))).toMatchObject({
+      color: 'person-1',
+    });
+  });
+
+  it('seeds the defaults before adding, so a first person never replaces them', async () => {
+    const result = await handler(apiEvent('POST /persons', { body: { name: 'Mia' } }));
+    expect(result).toMatchObject({ statusCode: 201 });
+    expect(db.items()).toHaveLength(4);
+  });
+
+  it('limits the number of persons and validates the request', async () => {
+    const post = (body: unknown, sub = 'user-1') =>
+      handler(apiEvent('POST /persons', { body, sub }));
+    for (const name of ['A', 'B', 'C'])
+      expect(await post({ name })).toMatchObject({ statusCode: 201 });
+    expect(await post({ name: 'D' })).toMatchObject({ statusCode: 409 });
+    for (const bad of [
+      { name: ' ' },
+      {},
+      { name: 'X', deductible: -1 },
+      { name: 'X', color: 'red' },
+    ]) {
+      expect(await post(bad, 'user-2')).toMatchObject({ statusCode: 400 });
+    }
+  });
+
+  it('keeps an added person private to its user', async () => {
+    await handler(apiEvent('POST /persons', { body: { name: 'Mia' }, sub: 'a' }));
+    const b = json(await handler(apiEvent('GET /persons', { sub: 'b' })));
+    expect(b.persons).toHaveLength(3);
+  });
+
   it('keeps the persons of different users apart', async () => {
     const a = json(await handler(apiEvent('GET /persons', { sub: 'a' })));
     const b = json(await handler(apiEvent('GET /persons', { sub: 'b' })));

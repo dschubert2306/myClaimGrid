@@ -3,11 +3,11 @@
 /** Lower case, no accents-only differences, no punctuation, collapsed whitespace. */
 export function normalizeText(text: string): string {
   return text
-    .normalize("NFKC")
+    .normalize('NFKC')
     .toLowerCase()
-    .replace(/ß/g, "ss")
-    .replace(/[.,;:()"'`´]/g, " ")
-    .replace(/\s+/g, " ")
+    .replace(/ß/g, 'ss')
+    .replace(/[.,;:()"'`´]/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
@@ -24,7 +24,7 @@ function bigrams(text: string): Map<string, number> {
 /** Sørensen–Dice coefficient on character bigrams, 0 to 1. */
 export function dice(a: string, b: string): number {
   const [x, y] = [normalizeText(a), normalizeText(b)];
-  if (x === "" || y === "") return 0;
+  if (x === '' || y === '') return 0;
   if (x === y) return 1;
   const [bx, by] = [bigrams(x), bigrams(y)];
   let overlap = 0;

@@ -5,6 +5,6 @@ export class ApiError extends Error {
     readonly code: string,
   ) {
     super(code);
-    this.name = "ApiError";
+    this.name = 'ApiError';
   }
 }
