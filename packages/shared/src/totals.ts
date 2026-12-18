@@ -1,8 +1,8 @@
-import { z } from "zod";
-import { effectiveDate } from "./keys";
-import { cents } from "./schemas";
-import type { Claim } from "./schemas";
-import { isOpenStatus, ownShareCents } from "./status";
+import { z } from 'zod';
+import { effectiveDate } from './keys';
+import { cents } from './schemas';
+import type { Claim } from './schemas';
+import { isOpenStatus, ownShareCents } from './status';
 
 /**
  * Totals over a group of claims (FR8). Drafts are not counted, they are not confirmed yet.
@@ -47,11 +47,11 @@ export const emptyTally = (): Tally => ({
   openCents: 0,
 });
 
-type TallyInput = Pick<Claim, "status" | "amountCents" | "reimbursedCents">;
+type TallyInput = Pick<Claim, 'status' | 'amountCents' | 'reimbursedCents'>;
 
 /** Adds one claim to a tally. Returns the same object for easy folding. */
 export function addToTally(total: Tally, claim: TallyInput): Tally {
-  if (claim.status === "draft") return total;
+  if (claim.status === 'draft') return total;
   total.claimCount += 1;
   const open = isOpenStatus(claim.status);
   if (open) total.openCount += 1;
@@ -67,7 +67,7 @@ export function addToTally(total: Tally, claim: TallyInput): Tally {
 }
 
 /** Calendar year a claim belongs to for totals: the year of its sort date, 0 if it has none. */
-export function claimYear(claim: Pick<Claim, "invoiceDate" | "submittedDate" | "source">): number {
+export function claimYear(claim: Pick<Claim, 'invoiceDate' | 'submittedDate' | 'source'>): number {
   return Number(
     effectiveDate({
       invoiceDate: claim.invoiceDate,

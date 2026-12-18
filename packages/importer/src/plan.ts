@@ -9,10 +9,10 @@ import {
   type Person,
   type Provider,
   type ReviewReason,
-} from "@claimgrid/shared";
-import { deterministicUlid, providerIdFor } from "./ids";
-import { parseSheet } from "./parseSheet";
-import { StructureError, type DraftClaim, type RawSheet, type ReportEntry } from "./types";
+} from '@claimgrid/shared';
+import { deterministicUlid, providerIdFor } from './ids';
+import { parseSheet } from './parseSheet';
+import { StructureError, type DraftClaim, type RawSheet, type ReportEntry } from './types';
 
 export interface PlanInput {
   sheets: readonly RawSheet[];
@@ -44,7 +44,7 @@ export interface ImportPlan {
 }
 
 const sheetHasData = (sheet: RawSheet): boolean =>
-  sheet.rows.some((r) => r.cells.some((c) => c !== null && String(c).trim() !== ""));
+  sheet.rows.some((r) => r.cells.some((c) => c !== null && String(c).trim() !== ''));
 
 /** Builds the full import plan from the raw sheets. No I/O. */
 export function buildPlan(input: PlanInput): ImportPlan {
@@ -53,11 +53,11 @@ export function buildPlan(input: PlanInput): ImportPlan {
 
   const dataSheets = input.sheets.filter(sheetHasData);
   for (const sheet of dataSheets) {
-    if (!personBySheet.has(sheet.name)) throw new StructureError("sheet_not_mapped_to_person");
+    if (!personBySheet.has(sheet.name)) throw new StructureError('sheet_not_mapped_to_person');
   }
   for (const person of persons.filter((p) => p.active)) {
     if (!dataSheets.some((s) => s.name === person.excelSheetName)) {
-      throw new StructureError("person_sheet_missing");
+      throw new StructureError('person_sheet_missing');
     }
   }
 
@@ -100,9 +100,9 @@ export function buildPlan(input: PlanInput): ImportPlan {
       report.push({
         sheet: draft.sheet,
         row: draft.row,
-        category: "new_provider",
+        category: 'new_provider',
         originalCells: [draft.providerNameRaw],
-        reasons: ["new_provider"],
+        reasons: ['new_provider'],
       });
     }
     providerIdOf.set(draft, provider.id);
@@ -115,7 +115,7 @@ export function buildPlan(input: PlanInput): ImportPlan {
     const number = normalizeInvoiceNumber(draft.invoiceNumberRaw, personNames);
     numberOf.set(draft, number);
     const providerId = providerIdOf.get(draft);
-    if (number === "" || providerId === undefined) continue;
+    if (number === '' || providerId === undefined) continue;
     const key = `${providerId}|${number}`;
     groups.set(key, [...(groups.get(key) ?? []), draft]);
   }
@@ -124,15 +124,15 @@ export function buildPlan(input: PlanInput): ImportPlan {
     if (group.length < 2) continue;
     for (const draft of group) {
       possibleDuplicates += 1;
-      if (!draft.reviewReasons.includes("possible_duplicate"))
-        draft.reviewReasons.push("possible_duplicate");
+      if (!draft.reviewReasons.includes('possible_duplicate'))
+        draft.reviewReasons.push('possible_duplicate');
       const others = group.filter((d) => d !== draft).map((d) => `${d.sheet} row ${d.row}`);
       report.push({
         sheet: draft.sheet,
         row: draft.row,
-        category: "possible_duplicate",
+        category: 'possible_duplicate',
         originalCells: [...draft.raw],
-        reasons: [`possible_duplicate with ${others.join(", ")}`],
+        reasons: [`possible_duplicate with ${others.join(', ')}`],
       });
     }
   }
@@ -140,7 +140,7 @@ export function buildPlan(input: PlanInput): ImportPlan {
   // Every row with reasons has exactly one "flagged" entry, including rows flagged only as duplicate.
   const flaggedKey = (sheet: string, row: number) => `${sheet}#${row}`;
   const flagged = new Map(
-    report.filter((r) => r.category === "flagged").map((r) => [flaggedKey(r.sheet, r.row), r]),
+    report.filter((r) => r.category === 'flagged').map((r) => [flaggedKey(r.sheet, r.row), r]),
   );
   for (const { draft } of drafts) {
     const existing = flagged.get(flaggedKey(draft.sheet, draft.row));
@@ -150,7 +150,7 @@ export function buildPlan(input: PlanInput): ImportPlan {
       report.push({
         sheet: draft.sheet,
         row: draft.row,
-        category: "flagged",
+        category: 'flagged',
         originalCells: [...draft.raw],
         reasons: [...draft.reviewReasons],
       });
@@ -160,13 +160,13 @@ export function buildPlan(input: PlanInput): ImportPlan {
   const claims: Claim[] = drafts.map(({ draft, person }) =>
     toClaim(draft, person, {
       providerId: providerIdOf.get(draft),
-      invoiceNumber: numberOf.get(draft) ?? "",
+      invoiceNumber: numberOf.get(draft) ?? '',
       now: input.now,
       today,
     }),
   );
 
-  const perPersonYear: Summary["perPersonYear"] = {};
+  const perPersonYear: Summary['perPersonYear'] = {};
   drafts.forEach(({ person }, i) => {
     const c = claims[i];
     if (!c) return;
@@ -175,10 +175,10 @@ export function buildPlan(input: PlanInput): ImportPlan {
       submittedDate: c.submittedDate,
       yearMarker: drafts[i]?.draft.yearMarker,
     });
-    const year = date === NO_DATE ? "unknown" : String(yearOf(date));
+    const year = date === NO_DATE ? 'unknown' : String(yearOf(date));
     const bucket = ((perPersonYear[person.displayName] ??= {})[year] ??= { claims: 0, open: 0 });
     bucket.claims += 1;
-    if (c.status === "submitted" || c.status === "partially_paid") bucket.open += 1;
+    if (c.status === 'submitted' || c.status === 'partially_paid') bucket.open += 1;
   });
 
   return {
@@ -192,7 +192,7 @@ export function buildPlan(input: PlanInput): ImportPlan {
       flagged: claims.filter((c) => c.needsReview).length,
       newProviders: newProviders.length,
       possibleDuplicates,
-      amountColumnRows: report.filter((r) => r.category === "amount_column_unconfirmed").length,
+      amountColumnRows: report.filter((r) => r.category === 'amount_column_unconfirmed').length,
       perPersonYear,
     },
   };
@@ -205,12 +205,12 @@ function toClaim(
 ): Claim {
   const reasons: ReviewReason[] = [...new Set(draft.reviewReasons)];
   const date = effectiveDate({ submittedDate: draft.submittedDate, yearMarker: draft.yearMarker });
-  const history: Claim["statusHistory"] = [];
-  const importNote = (known: boolean) => (known ? "import" : "import: date unknown");
-  if (draft.status === "paid" && draft.submittedDate !== undefined) {
-    history.push({ status: "submitted", date: draft.submittedDate, note: "import" });
+  const history: Claim['statusHistory'] = [];
+  const importNote = (known: boolean) => (known ? 'import' : 'import: date unknown');
+  if (draft.status === 'paid' && draft.submittedDate !== undefined) {
+    history.push({ status: 'submitted', date: draft.submittedDate, note: 'import' });
   }
-  const finalDate = draft.status === "paid" ? draft.paidDate : draft.submittedDate;
+  const finalDate = draft.status === 'paid' ? draft.paidDate : draft.submittedDate;
   history.push({
     status: draft.status,
     date: finalDate ?? ctx.today,
@@ -227,7 +227,7 @@ function toClaim(
     documentType: draft.documentType,
     invoiceNumber: ctx.invoiceNumber,
     invoiceNumberRaw: draft.invoiceNumberRaw,
-    currency: "EUR",
+    currency: 'EUR',
     status: draft.status,
     statusHistory: history,
     ...(draft.submittedDate === undefined ? {} : { submittedDate: draft.submittedDate }),
@@ -237,7 +237,7 @@ function toClaim(
     needsReview: reasons.length > 0,
     reviewReasons: reasons,
     source: {
-      type: "import",
+      type: 'import',
       sheet: draft.sheet,
       row: draft.row,
       rowHash: draft.rowHash,

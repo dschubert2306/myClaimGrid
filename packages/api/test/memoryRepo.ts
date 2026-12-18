@@ -7,9 +7,9 @@ import {
   type Person,
   type Provider,
   type Settings,
-} from "@claimgrid/shared";
-import { ApiError } from "../src/errors";
-import type { Repo } from "../src/repo";
+} from '@claimgrid/shared';
+import { ApiError } from '../src/errors';
+import type { Repo } from '../src/repo';
 
 /** In-memory Repo for tests. It evaluates the same index keys the DynamoDB table gets. */
 export class MemoryRepo implements Repo {
@@ -19,19 +19,19 @@ export class MemoryRepo implements Repo {
   settings: Settings = settingsSchema.parse({});
 
   private byIndex(
-    pk: "GSI1PK" | "GSI2PK",
+    pk: 'GSI1PK' | 'GSI2PK',
     value: string,
-    sk: "GSI1SK" | "GSI2SK",
+    sk: 'GSI1SK' | 'GSI2SK',
     range?: { from: string; to: string },
   ): Claim[] {
     return [...this.claims.values()]
       .map((claim) => ({ claim, keys: claimItemKeys(claim) }))
       .filter(({ keys }) => keys[pk] === value)
       .filter(({ keys }) => {
-        const sort = keys[sk] ?? "";
+        const sort = keys[sk] ?? '';
         return !range || (sort >= range.from && sort <= range.to);
       })
-      .sort((a, b) => (a.keys[sk] ?? "").localeCompare(b.keys[sk] ?? ""))
+      .sort((a, b) => (a.keys[sk] ?? '').localeCompare(b.keys[sk] ?? ''))
       .map(({ claim }) => claim);
   }
 
@@ -41,8 +41,8 @@ export class MemoryRepo implements Repo {
 
   putClaim(claim: Claim, options: { create: true } | { expectedUpdatedAt: string }): Promise<void> {
     const existing = this.claims.get(claim.id);
-    if ("create" in options ? existing : existing?.updatedAt !== options.expectedUpdatedAt) {
-      return Promise.reject(new ApiError(409, "conflict"));
+    if ('create' in options ? existing : existing?.updatedAt !== options.expectedUpdatedAt) {
+      return Promise.reject(new ApiError(409, 'conflict'));
     }
     this.claims.set(claim.id, claim);
     return Promise.resolve();
@@ -54,11 +54,11 @@ export class MemoryRepo implements Repo {
   }
 
   queryClaimsByPerson(personId: string, range?: { from: string; to: string }): Promise<Claim[]> {
-    return Promise.resolve(this.byIndex("GSI1PK", `PERSON#${personId}`, "GSI1SK", range));
+    return Promise.resolve(this.byIndex('GSI1PK', `PERSON#${personId}`, 'GSI1SK', range));
   }
 
   queryClaimsByStatus(status: ClaimStatus): Promise<Claim[]> {
-    return Promise.resolve(this.byIndex("GSI2PK", `STATUS#${status}`, "GSI2SK"));
+    return Promise.resolve(this.byIndex('GSI2PK', `STATUS#${status}`, 'GSI2SK'));
   }
 
   findDuplicateIds(providerId: string, invoiceNumber: string): Promise<string[]> {
@@ -88,7 +88,7 @@ export class MemoryRepo implements Repo {
 
   putProvider(provider: Provider): Promise<void> {
     if (this.providers.has(provider.id))
-      return Promise.reject(new ApiError(409, "provider_exists"));
+      return Promise.reject(new ApiError(409, 'provider_exists'));
     this.providers.set(provider.id, provider);
     return Promise.resolve();
   }

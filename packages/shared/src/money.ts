@@ -3,7 +3,7 @@
  * boundary of a spreadsheet cell and are validated before conversion.
  */
 
-const NBSP = " ";
+const NBSP = ' ';
 
 /** Matches "1.234,56", "1234,56", "212,5", "212", "-12,00", optionally with a currency marker. */
 const GERMAN_AMOUNT = /^(-)?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/;
@@ -11,17 +11,17 @@ const GERMAN_AMOUNT = /^(-)?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/;
 const DECIMAL_AMOUNT = /^(-)?(\d+)(?:\.(\d{1,2}))?$/;
 
 function toCents(sign: string | undefined, whole: string, fraction: string | undefined): number {
-  const cents = Number(whole) * 100 + Number((fraction ?? "").padEnd(2, "0") || "0");
+  const cents = Number(whole) * 100 + Number((fraction ?? '').padEnd(2, '0') || '0');
   if (!Number.isSafeInteger(cents)) return Number.NaN;
-  return sign === "-" ? -cents : cents;
+  return sign === '-' ? -cents : cents;
 }
 
 function stripCurrency(input: string): string {
   return input
-    .replace(/\u00a0/g, " ")
+    .replace(/\u00a0/g, ' ')
     .trim()
-    .replace(/\s*(€|EUR)$/i, "")
-    .replace(/^(€|EUR)\s*/i, "")
+    .replace(/\s*(€|EUR)$/i, '')
+    .replace(/^(€|EUR)\s*/i, '')
     .trim();
 }
 
@@ -29,7 +29,7 @@ function stripCurrency(input: string): string {
 export function parseGermanAmount(input: string): number | null {
   const match = GERMAN_AMOUNT.exec(stripCurrency(input));
   if (!match?.[2]) return null;
-  const cents = toCents(match[1], match[2].replaceAll(".", ""), match[3]);
+  const cents = toCents(match[1], match[2].replaceAll('.', ''), match[3]);
   return Number.isNaN(cents) ? null : cents;
 }
 
@@ -58,15 +58,15 @@ export function eurosToCents(value: number): number | null {
 
 /** Formats cents as "1.234,56 €" with a no-break space before the sign. Only EUR is formatted. */
 export function formatEuro(cents: number): string {
-  if (!Number.isSafeInteger(cents)) throw new RangeError("cents must be a safe integer");
+  if (!Number.isSafeInteger(cents)) throw new RangeError('cents must be a safe integer');
   const negative = cents < 0;
   const abs = Math.abs(cents);
   const whole = Math.trunc(abs / 100)
     .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  const fraction = (abs % 100).toString().padStart(2, "0");
-  return `${negative ? "-" : ""}${whole},${fraction}${NBSP}€`;
+    .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const fraction = (abs % 100).toString().padStart(2, '0');
+  return `${negative ? '-' : ''}${whole},${fraction}${NBSP}€`;
 }
 
 /** Shown for a missing amount. The design system uses an en dash, never an empty cell. */
-export const MISSING_VALUE = "–";
+export const MISSING_VALUE = '–';

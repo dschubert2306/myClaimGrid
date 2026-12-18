@@ -1,11 +1,11 @@
-import { ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
+import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import {
   DeleteCommand,
   GetCommand,
   PutCommand,
   QueryCommand,
   type DynamoDBDocumentClient,
-} from "@aws-sdk/lib-dynamodb";
+} from '@aws-sdk/lib-dynamodb';
 import {
   claim as claimSchema,
   claimItemKeys,
@@ -20,9 +20,9 @@ import {
   type Person,
   type Provider,
   type Settings,
-} from "@claimgrid/shared";
-import { ApiError } from "./errors";
-import type { Repo } from "./repo";
+} from '@claimgrid/shared';
+import { ApiError } from './errors';
+import type { Repo } from './repo';
 
 type Item = Record<string, unknown>;
 
@@ -57,9 +57,9 @@ export class DynamoRepo implements Repo {
 
   private entities(kind: EntityKind): Promise<Item[]> {
     return this.query({
-      index: "GSI1",
-      keyCondition: "GSI1PK = :pk",
-      values: { ":pk": `ENTITY#${kind}` },
+      index: 'GSI1',
+      keyCondition: 'GSI1PK = :pk',
+      values: { ':pk': `ENTITY#${kind}` },
     });
   }
 
@@ -73,30 +73,30 @@ export class DynamoRepo implements Repo {
     options: { create: true } | { expectedUpdatedAt: string },
   ): Promise<void> {
     const condition =
-      "create" in options
-        ? { ConditionExpression: "attribute_not_exists(PK)" }
+      'create' in options
+        ? { ConditionExpression: 'attribute_not_exists(PK)' }
         : {
-            ConditionExpression: "updatedAt = :previous",
-            ExpressionAttributeValues: { ":previous": options.expectedUpdatedAt },
+            ConditionExpression: 'updatedAt = :previous',
+            ExpressionAttributeValues: { ':previous': options.expectedUpdatedAt },
           };
     try {
       await this.doc.send(
         new PutCommand({
           TableName: this.table,
-          Item: { ...claimItemKeys(claim), entityType: "CLAIM", ...claim },
+          Item: { ...claimItemKeys(claim), entityType: 'CLAIM', ...claim },
           ...condition,
         }),
       );
     } catch (error) {
-      if (error instanceof ConditionalCheckFailedException) throw new ApiError(409, "conflict");
+      if (error instanceof ConditionalCheckFailedException) throw new ApiError(409, 'conflict');
       throw error;
     }
   }
 
   async deleteClaim(id: string): Promise<void> {
     const children = await this.query({
-      keyCondition: "PK = :pk",
-      values: { ":pk": keys.claim(id).PK },
+      keyCondition: 'PK = :pk',
+      values: { ':pk': keys.claim(id).PK },
     });
     for (const item of children) {
       await this.doc.send(
@@ -113,11 +113,11 @@ export class DynamoRepo implements Repo {
     range?: { from: string; to: string },
   ): Promise<Claim[]> {
     const items = await this.query({
-      index: "GSI1",
-      keyCondition: range ? "GSI1PK = :pk AND GSI1SK BETWEEN :from AND :to" : "GSI1PK = :pk",
+      index: 'GSI1',
+      keyCondition: range ? 'GSI1PK = :pk AND GSI1SK BETWEEN :from AND :to' : 'GSI1PK = :pk',
       values: {
-        ":pk": `PERSON#${personId}`,
-        ...(range ? { ":from": range.from, ":to": range.to } : {}),
+        ':pk': `PERSON#${personId}`,
+        ...(range ? { ':from': range.from, ':to': range.to } : {}),
       },
     });
     return items.map((item) => claimSchema.parse(item));
@@ -125,29 +125,29 @@ export class DynamoRepo implements Repo {
 
   async queryClaimsByStatus(status: ClaimStatus): Promise<Claim[]> {
     const items = await this.query({
-      index: "GSI2",
-      keyCondition: "GSI2PK = :pk",
-      values: { ":pk": `STATUS#${status}` },
+      index: 'GSI2',
+      keyCondition: 'GSI2PK = :pk',
+      values: { ':pk': `STATUS#${status}` },
     });
     return items.map((item) => claimSchema.parse(item));
   }
 
   async findDuplicateIds(providerId: string, invoiceNumber: string): Promise<string[]> {
-    if (invoiceNumber === "") return [];
+    if (invoiceNumber === '') return [];
     const items = await this.query({
-      index: "GSI3",
-      keyCondition: "GSI3PK = :pk",
-      values: { ":pk": `DUP#${providerId}#${invoiceNumber}` },
+      index: 'GSI3',
+      keyCondition: 'GSI3PK = :pk',
+      values: { ':pk': `DUP#${providerId}#${invoiceNumber}` },
     });
     return items.map((item) => String(item.id));
   }
 
   async listPersons(): Promise<Person[]> {
-    return (await this.entities("PERSON")).map((item) => personSchema.parse(item));
+    return (await this.entities('PERSON')).map((item) => personSchema.parse(item));
   }
 
   async listProviders(): Promise<Provider[]> {
-    return (await this.entities("PROVIDER")).map((item) => providerSchema.parse(item));
+    return (await this.entities('PROVIDER')).map((item) => providerSchema.parse(item));
   }
 
   async getProvider(id: string): Promise<Provider | undefined> {
@@ -159,9 +159,9 @@ export class DynamoRepo implements Repo {
 
   async getProviderByNormalizedName(normalizedName: string): Promise<Provider | undefined> {
     const items = await this.query({
-      index: "GSI1",
-      keyCondition: "GSI1PK = :pk AND GSI1SK = :name",
-      values: { ":pk": "ENTITY#PROVIDER", ":name": normalizedName },
+      index: 'GSI1',
+      keyCondition: 'GSI1PK = :pk AND GSI1SK = :name',
+      values: { ':pk': 'ENTITY#PROVIDER', ':name': normalizedName },
     });
     return items[0] ? providerSchema.parse(items[0]) : undefined;
   }
@@ -173,16 +173,16 @@ export class DynamoRepo implements Repo {
           TableName: this.table,
           Item: {
             ...keys.provider(provider.id),
-            ...entityIndexKeys("PROVIDER", provider.normalizedName),
-            entityType: "PROVIDER",
+            ...entityIndexKeys('PROVIDER', provider.normalizedName),
+            entityType: 'PROVIDER',
             ...provider,
           },
-          ConditionExpression: "attribute_not_exists(PK)",
+          ConditionExpression: 'attribute_not_exists(PK)',
         }),
       );
     } catch (error) {
       if (error instanceof ConditionalCheckFailedException)
-        throw new ApiError(409, "provider_exists");
+        throw new ApiError(409, 'provider_exists');
       throw error;
     }
   }
@@ -198,7 +198,7 @@ export class DynamoRepo implements Repo {
     await this.doc.send(
       new PutCommand({
         TableName: this.table,
-        Item: { ...keys.settings(), entityType: "SETTINGS", ...settings },
+        Item: { ...keys.settings(), entityType: 'SETTINGS', ...settings },
       }),
     );
   }

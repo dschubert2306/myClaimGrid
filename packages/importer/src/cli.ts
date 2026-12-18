@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-import { existsSync, realpathSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
-import { parseArgs } from "node:util";
-import { person as personSchema, todayIso, type Person } from "@claimgrid/shared";
-import { z } from "zod";
-import { createDocumentClient, loadPersons, loadProviders, seed, writePlan } from "./dynamo";
-import { buildPlan } from "./plan";
-import { renderReport } from "./report";
-import { StructureError } from "./types";
-import { readWorkbookFile } from "./workbook";
+import { existsSync, realpathSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join, relative, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { person as personSchema, todayIso, type Person } from '@claimgrid/shared';
+import { z } from 'zod';
+import { createDocumentClient, loadPersons, loadProviders, seed, writePlan } from './dynamo';
+import { buildPlan } from './plan';
+import { renderReport } from './report';
+import { StructureError } from './types';
+import { readWorkbookFile } from './workbook';
 
 const USAGE = `Usage:
   claimgrid-import import <workbook.xlsx> [--persons persons.json] [--table NAME] [--report-dir DIR] [--write]
@@ -22,7 +22,7 @@ class UsageError extends Error {}
 function findRepoRoot(start: string): string | undefined {
   let dir = resolve(start);
   for (;;) {
-    if (existsSync(join(dir, ".git"))) return dir;
+    if (existsSync(join(dir, '.git'))) return dir;
     const parent = dirname(dir);
     if (parent === dir) return undefined;
     dir = parent;
@@ -36,7 +36,7 @@ function assertOutsideRepo(path: string, label: string): string {
   const root = findRepoRoot(process.cwd());
   if (root) {
     const rel = relative(realpathSync(root), real);
-    if (rel === "" || (!rel.startsWith("..") && !rel.startsWith("/"))) {
+    if (rel === '' || (!rel.startsWith('..') && !rel.startsWith('/'))) {
       throw new UsageError(`${label} must be outside the repository`);
     }
   }
@@ -44,8 +44,8 @@ function assertOutsideRepo(path: string, label: string): string {
 }
 
 async function readPersons(path: string): Promise<Person[]> {
-  const file = assertOutsideRepo(path, "persons file");
-  return z.array(personSchema).parse(JSON.parse(await readFile(file, "utf8")));
+  const file = assertOutsideRepo(path, 'persons file');
+  return z.array(personSchema).parse(JSON.parse(await readFile(file, 'utf8')));
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -53,19 +53,19 @@ async function main(argv: string[]): Promise<number> {
     args: argv,
     allowPositionals: true,
     options: {
-      persons: { type: "string" },
-      table: { type: "string" },
-      "report-dir": { type: "string" },
-      write: { type: "boolean", default: false },
-      today: { type: "string" },
+      persons: { type: 'string' },
+      table: { type: 'string' },
+      'report-dir': { type: 'string' },
+      write: { type: 'boolean', default: false },
+      today: { type: 'string' },
     },
   });
   const [command, workbookPath] = positionals;
   const write = values.write;
   const table = values.table;
 
-  if (command === "seed") {
-    if (!values.persons || !table) throw new UsageError("seed needs --persons and --table");
+  if (command === 'seed') {
+    if (!values.persons || !table) throw new UsageError('seed needs --persons and --table');
     const persons = await readPersons(values.persons);
     if (!write) {
       console.log(`dry run: would seed ${persons.length} persons and default settings`);
@@ -76,11 +76,11 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
 
-  if (command !== "import" || !workbookPath) throw new UsageError("missing command");
-  if (write && !table) throw new UsageError("--write needs --table");
-  const workbook = assertOutsideRepo(workbookPath, "workbook");
-  const reportDir = values["report-dir"]
-    ? assertOutsideRepo(values["report-dir"], "report directory")
+  if (command !== 'import' || !workbookPath) throw new UsageError('missing command');
+  if (write && !table) throw new UsageError('--write needs --table');
+  const workbook = assertOutsideRepo(workbookPath, 'workbook');
+  const reportDir = values['report-dir']
+    ? assertOutsideRepo(values['report-dir'], 'report directory')
     : undefined;
 
   const doc = table ? createDocumentClient() : undefined;
@@ -90,7 +90,7 @@ async function main(argv: string[]): Promise<number> {
       ? await loadPersons(doc, table)
       : undefined;
   if (!persons || persons.length === 0)
-    throw new UsageError("no persons: pass --persons or --table with seeded persons");
+    throw new UsageError('no persons: pass --persons or --table with seeded persons');
 
   const now = new Date();
   const today = values.today ?? todayIso(now);
@@ -101,8 +101,8 @@ async function main(argv: string[]): Promise<number> {
     today,
     now: now.toISOString(),
   });
-  const runId = now.toISOString().replaceAll(/[:.]/g, "-");
-  const mode = write ? "write" : "dry-run";
+  const runId = now.toISOString().replaceAll(/[:.]/g, '-');
+  const mode = write ? 'write' : 'dry-run';
 
   const s = plan.summary;
   console.log(
@@ -113,7 +113,7 @@ async function main(argv: string[]): Promise<number> {
   if (reportDir) {
     await mkdir(reportDir, { recursive: true });
     const file = join(reportDir, `import-report-${runId}.md`);
-    await writeFile(file, renderReport(plan, { runId, mode }), "utf8");
+    await writeFile(file, renderReport(plan, { runId, mode }), 'utf8');
     console.log(`report written: ${file}`);
   }
 
@@ -140,7 +140,7 @@ main(process.argv.slice(2)).then(
       console.error(`${error.message}\n\n${USAGE}`);
       process.exitCode = 2;
     } else {
-      console.error(`failed: ${error instanceof Error ? error.name : "unknown"}`);
+      console.error(`failed: ${error instanceof Error ? error.name : 'unknown'}`);
       process.exitCode = 3;
     }
   },

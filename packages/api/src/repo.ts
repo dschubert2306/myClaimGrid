@@ -1,4 +1,4 @@
-import type { Claim, ClaimStatus, Person, Provider, Settings } from "@claimgrid/shared";
+import type { Claim, ClaimStatus, Person, Provider, Settings } from '@claimgrid/shared';
 
 /** Storage port. The Lambda uses DynamoRepo, tests use an in-memory implementation. */
 export interface Repo {

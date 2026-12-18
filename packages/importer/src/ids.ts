@@ -1,1 +1,1 @@
-export { deterministicUlid, providerIdFor } from "@claimgrid/shared/ulid";
+export { deterministicUlid, providerIdFor } from '@claimgrid/shared/ulid';

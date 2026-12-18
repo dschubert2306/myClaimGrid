@@ -1,30 +1,30 @@
-import { isIsoDate } from "./dates";
-import type { Claim, ClaimStatus } from "./schemas";
+import { isIsoDate } from './dates';
+import type { Claim, ClaimStatus } from './schemas';
 
 /**
  * DynamoDB key builders (DATA_MODEL.md, ADR-009). One place for every key so the API and the
  * importer cannot drift apart.
  */
 
-export const NO_DATE = "0000-00-00";
+export const NO_DATE = '0000-00-00';
 
 export const keys = {
-  claim: (id: string) => ({ PK: `CLAIM#${id}`, SK: "META" }),
+  claim: (id: string) => ({ PK: `CLAIM#${id}`, SK: 'META' }),
   payment: (claimId: string, paidDate: string | undefined, sequence: number) => ({
     PK: `CLAIM#${claimId}`,
-    SK: `PAYMENT#${paidDate ?? NO_DATE}#${sequence.toString().padStart(4, "0")}`,
+    SK: `PAYMENT#${paidDate ?? NO_DATE}#${sequence.toString().padStart(4, '0')}`,
   }),
-  person: (id: string) => ({ PK: `PERSON#${id}`, SK: "META" }),
-  provider: (id: string) => ({ PK: `PROVIDER#${id}`, SK: "META" }),
-  batch: (id: string) => ({ PK: `BATCH#${id}`, SK: "META" }),
+  person: (id: string) => ({ PK: `PERSON#${id}`, SK: 'META' }),
+  provider: (id: string) => ({ PK: `PROVIDER#${id}`, SK: 'META' }),
+  batch: (id: string) => ({ PK: `BATCH#${id}`, SK: 'META' }),
   importRow: (runId: string, sheet: string, row: number, category: string) => ({
     PK: `IMPORT#${runId}`,
-    SK: `ROW#${sheet}#${row.toString().padStart(5, "0")}#${category}`,
+    SK: `ROW#${sheet}#${row.toString().padStart(5, '0')}#${category}`,
   }),
-  settings: () => ({ PK: "SETTINGS", SK: "META" }),
+  settings: () => ({ PK: 'SETTINGS', SK: 'META' }),
 };
 
-export type EntityKind = "PERSON" | "PROVIDER" | "BATCH";
+export type EntityKind = 'PERSON' | 'PROVIDER' | 'BATCH';
 
 /**
  * Index attributes that make persons, providers and batches listable without a scan. They share
@@ -47,7 +47,7 @@ export function effectiveDate(input: EffectiveDateInput): string {
   if (input.invoiceDate && isIsoDate(input.invoiceDate)) return input.invoiceDate;
   if (input.submittedDate && isIsoDate(input.submittedDate)) return input.submittedDate;
   if (input.yearMarker !== undefined)
-    return `${input.yearMarker.toString().padStart(4, "0")}-01-01`;
+    return `${input.yearMarker.toString().padStart(4, '0')}-01-01`;
   return NO_DATE;
 }
 
@@ -70,7 +70,7 @@ export function claimIndexKeys(c: ClaimIndexInput): Record<string, string> {
     GSI2SK: `${c.submittedDate ?? c.invoiceDate ?? NO_DATE}#${c.id}`,
   };
   // Duplicate detection needs both a provider and a number (pattern 4).
-  if (c.providerId && c.invoiceNumber !== "") {
+  if (c.providerId && c.invoiceNumber !== '') {
     attrs.GSI3PK = `DUP#${c.providerId}#${c.invoiceNumber}`;
     attrs.GSI3SK = c.id;
   }
@@ -83,7 +83,7 @@ export function claimIndexKeys(c: ClaimIndexInput): Record<string, string> {
 
 /** Sort key bounds for "claims of one year" on GSI1. */
 export function yearRange(year: number): { from: string; to: string } {
-  const y = year.toString().padStart(4, "0");
+  const y = year.toString().padStart(4, '0');
   return { from: `${y}-01-01`, to: `${y}-12-31~` };
 }
 
@@ -91,9 +91,9 @@ export function yearRange(year: number): { from: string; to: string } {
 export function normalizeProviderName(name: string): string {
   return name
     .toLowerCase()
-    .normalize("NFKC")
-    .replace(/[.,;:()]/g, " ")
-    .replace(/\s+/g, " ")
+    .normalize('NFKC')
+    .replace(/[.,;:()]/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 

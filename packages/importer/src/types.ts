@@ -1,4 +1,4 @@
-import type { ClaimStatus, ReviewReason } from "@claimgrid/shared";
+import type { ClaimStatus, ReviewReason } from '@claimgrid/shared';
 
 export type CellValue = string | number | null;
 
@@ -17,7 +17,7 @@ export interface RawSheet {
 }
 
 export type ReportCategory =
-  "flagged" | "ignored" | "new_provider" | "possible_duplicate" | "amount_column_unconfirmed";
+  'flagged' | 'ignored' | 'new_provider' | 'possible_duplicate' | 'amount_column_unconfirmed';
 
 export interface ReportEntry {
   sheet: string;
@@ -34,12 +34,12 @@ export interface DraftClaim {
   row: number;
   rowHash: string;
   raw: string[];
-  documentType: "invoice" | "prescription";
+  documentType: 'invoice' | 'prescription';
   invoiceNumberRaw: string;
   providerNameRaw?: string;
   submittedDate?: string;
   paidDate?: string;
-  status: Extract<ClaimStatus, "ready_to_submit" | "submitted" | "paid">;
+  status: Extract<ClaimStatus, 'ready_to_submit' | 'submitted' | 'paid'>;
   reimbursedCents?: number;
   note?: string;
   reviewReasons: ReviewReason[];
@@ -58,6 +58,6 @@ export interface SheetResult {
 export class StructureError extends Error {
   constructor(public readonly code: string) {
     super(code);
-    this.name = "StructureError";
+    this.name = 'StructureError';
   }
 }
